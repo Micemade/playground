@@ -3,10 +3,11 @@
  * Personalized Offers for Spacefast — Playground demo setup.
  *
  * Run by blueprint-pofsf.json after the product import (WXR-imports/pofsf-playground.xml):
- * 1. finishes the imported products (variable prices and stock, lookup tables);
+ * 1. finishes the imported products (variable prices and stock, lookup tables, gallery images);
  * 2. creates 20 fictional customers and 50 orders from WXR-imports/pofsf-customers-orders.json,
  *    dated relative to today, so the store's history is always recent;
- * 3. builds the customer profiles, captures the brand and creates demo offers.
+ * 3. builds the customer profiles, captures the brand, installs the built-in offer templates
+ *    and creates demo offers with some of them.
  *
  * Every person, email and address in the data is fictional (example.com/.org/.net).
  */
@@ -45,6 +46,21 @@ foreach ($skus as $post_id) {
     }
     wc_delete_product_transients($post_id);
 }
+
+// Gallery images: the WXR keeps the development store's attachment IDs in _product_image_gallery,
+// and each gallery attachment its old ID in _pofsf_demo_id (the importer remaps only featured images).
+$new_ids = [];
+foreach ($wpdb->get_results("SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_pofsf_demo_id'") as $row) {
+    $new_ids[(int) $row->meta_value] = (int) $row->post_id;
+}
+$galleries = 0;
+foreach ($wpdb->get_results("SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_product_image_gallery' AND meta_value <> ''") as $row) {
+    $ids = array_values(array_filter(array_map(static fn ($id) => $new_ids[(int) $id] ?? 0, explode(',', (string) $row->meta_value))));
+    update_post_meta((int) $row->post_id, '_product_image_gallery', implode(',', $ids));
+    $galleries += $ids ? 1 : 0;
+}
+delete_post_meta_by_key('_pofsf_demo_id');
+echo "{$galleries} product galleries.\n";
 
 /* 2. Customers and orders. */
 $now = time();
@@ -148,6 +164,10 @@ $run = static function (string $name, array $input) {
 
 $run('lock-brand', []);
 
+// The built-in offer templates (otherwise made on the first admin page load); single offers use the default, Minimal brand.
+$templates = new \Micemade\PersonalizedOffers\Repository\TemplateRepository();
+$templates->ensureBuiltins();
+
 // The welcome modal opens for the demo admin, as after a fresh install.
 update_option('pofsf_welcome_pending', 1, false);
 
@@ -167,7 +187,9 @@ $run('create-shared-offer', [
     'audience' => 'group',
     'segment' => 'loyal',
     'products' => $pick(['24-MB02', '24-WG088', '24-MG04', '24-UG05']),
+    'template_id' => $templates->builtinId('clean-brand'),
     'overheadline' => 'For our best customers',
+    'greeting' => 'Hi {first_name},',
     'headline' => 'A thank-you weekend, just for you',
     'body' => 'You have been with us all year, so this weekend is on us: free shipping and a little extra on the gear our regulars love most.',
 ]);
@@ -175,6 +197,7 @@ $run('create-shared-offer', [
 $run('create-shared-offer', [
     'audience' => 'public',
     'products' => $pick(['24-MB04', '24-UG02', '24-MG01', '24-WG085']),
+    'template_id' => $templates->builtinId('freezer'),
     'overheadline' => 'Winter training',
     'headline' => 'Gear up for the cold months',
     'body' => 'Bags, straps and watches for early runs and indoor sessions, with free shipping until the end of the month.',
