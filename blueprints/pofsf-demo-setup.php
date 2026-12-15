@@ -171,16 +171,24 @@ $designs->ensureBuiltins();
 // The welcome modal opens for the demo admin, as after a fresh install.
 update_option('pofsf_welcome_pending', 1, false);
 
-// Single offers for three of the best customers, composed from their profiles.
-$best = array_values(array_filter(array_map(static fn ($key) => $users[$key]['id'] ?? 0, ['c01', 'c02', 'c03'])));
+// A single offer for the best customer, composed from their profile (default design, Minimal brand).
+$best = array_values(array_filter(array_map(static fn ($key) => $users[$key]['id'] ?? 0, ['c01'])));
 $single = $run('create-offers', ['user_ids' => $best]);
 foreach (is_array($single) ? (array) ($single['offer_ids'] ?? []) : [] as $offer_id) {
     do_action('pofsf_build_offer', (int) $offer_id);
 }
 
-// A group offer for the "Best customers" segment and a public offer, with hand-picked products.
+// Group offers for segments and a public offer, with hand-picked products; every offer has its own built-in design.
+// $skus_wanted: SKUs, or SKU => ['title' => …, 'story' => …] for a product with its own title and story.
 $pick = static function (array $skus_wanted) use ($skus): array {
-    return array_values(array_filter(array_map(static fn ($sku) => isset($skus[$sku]) ? ['product_id' => $skus[$sku]] : null, $skus_wanted)));
+    $out = [];
+    foreach ($skus_wanted as $key => $value) {
+        [$sku, $copy] = is_array($value) ? [$key, $value] : [$value, []];
+        if (isset($skus[$sku])) {
+            $out[] = ['product_id' => $skus[$sku]] + $copy;
+        }
+    }
+    return $out;
 };
 
 $run('create-shared-offer', [
@@ -201,6 +209,69 @@ $run('create-shared-offer', [
     'overheadline' => 'Winter training',
     'headline' => 'Gear up for the cold months',
     'body' => 'Bags, straps and watches for early runs and indoor sessions, with free shipping until the end of the month.',
+]);
+
+$run('create-shared-offer', [
+    'audience' => 'group',
+    'segment' => 'new',
+    'products' => $pick(['WS01', 'WJ05', 'WH02', 'WJ04', 'WJ02', 'WJ01']),
+    'design_id' => $designs->builtinId('midnight-mint'),
+    'overheadline' => 'You know what?',
+    'greeting' => 'Hi, everyone',
+    'headline' => 'We have something for freezing days',
+    'body' => 'This is the coldest part of the year, so buckle up for some cool stuff we are going to present to you.',
+    'coupon' => ['discount_type' => 'percent', 'amount' => 30, 'free_shipping' => true],
+]);
+
+$thanks = $run('create-shared-offer', [
+    'audience' => 'group',
+    'segment' => 'at_risk',
+    'products' => $pick([
+        'MH01' => ['title' => 'Wonderful warm hoodie for cold winter days', 'story' => 'When the weather outside is snowing and frightful, and your room is so delightful.'],
+        '24-MG04' => ['title' => 'It looks like analog watch, but, is it?'],
+        '24-WB07',
+        'WS01',
+        'MJ02',
+        'WJ05',
+        'WS04',
+        'WS02',
+    ]),
+    'design_id' => $designs->builtinId('bento-boxing'),
+    'overheadline' => 'Happy Holidays!',
+    'greeting' => 'Hello {first_name}',
+    'headline' => 'Thanksgiving Deals — Our Gratitude to You',
+    'subheadline' => '{discount} discount - valid until {expiry_date}',
+    'body' => "This holiday, we're grateful for your support and trust. As a token of our appreciation, we've put together some special deals just for you — enjoy these picks with our warmest wishes for a wonderful holiday season.",
+    'coupon' => ['discount_type' => 'percent', 'amount' => 10, 'free_shipping' => true],
+]);
+
+// The button text has no ability input: set on the offer's copy.
+$offers = new \Micemade\PersonalizedOffers\Repository\OfferRepository();
+$thanks_offer = is_array($thanks) ? $offers->find((int) ($thanks['offer_id'] ?? 0)) : null;
+if ($thanks_offer) {
+    $thanks_offer['offer_data']['offer_json']['button_text'] = 'Buy now';
+    $offers->update((int) $thanks_offer['id'], ['offer_data' => $thanks_offer['offer_data']]);
+}
+
+$run('create-shared-offer', [
+    'audience' => 'group',
+    'segment' => 'active',
+    'products' => $pick([
+        'WJ04' => ['title' => 'Ingrid Running Jacket', 'story' => 'A sleek, lightweight running jacket built for the elements — perfect for layering this winter.'],
+        'WJ05' => ['title' => 'Riona Full Zip Jacket', 'story' => 'A versatile full-zip jacket that moves from morning runs to weekend errands with ease.'],
+        'WJ01' => ['title' => 'Stellar Solar Jacket', 'story' => 'Crafted for performance and style, this jacket is your go-to for cold-weather adventures.'],
+        'WJ03' => ['title' => 'Augusta Pullover Jacket', 'story' => 'A cosy pullover jacket with a clean finish — ideal as a gift or a treat for yourself.'],
+        'WS01' => ['title' => 'Gwyn Endurance Tee', 'story' => 'A lightweight, breathable tee that keeps you comfortable from the gym to the street.'],
+        'WS04' => ['title' => 'Layla Tee', 'story' => 'A soft, easy tee in an eco-friendly fabric that feels as good as it looks.'],
+        'WS02' => ['title' => 'Gabrielle Micro Sleeve Top', 'story' => 'A micro-sleeve top with a modern silhouette — great for layering under your favourite jacket.'],
+        'WH01' => ['title' => 'Mona Pullover Hoodie', 'story' => 'A cosy pullover hoodie that blends comfort and character — a Christmas essential.'],
+    ]),
+    'design_id' => $designs->builtinId('blush-portfolio'),
+    'overheadline' => '❤️ Because we care ❤️',
+    'headline' => 'Personal Gifts Just for You, {first_name}',
+    'subheadline' => 'Enjoy {discount} off + {free_shipping} on your order — just for you, this Christmas.',
+    'body' => "Dear {first_name}, The season of giving is here. We've wrapped up our favorite pieces just for you — cosy layers, sleek jackets and everyday essentials to keep you looking great all winter long. Treat yourself or gift someone special. Happy Christmas from all of us! 🎄\nThis offer expires at {expiry_date}",
+    'coupon' => ['discount_type' => 'percent', 'amount' => 15, 'free_shipping' => true],
 ]);
 
 echo "Offers: " . (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}pofsf_offers") . "\n";
