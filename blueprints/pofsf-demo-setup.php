@@ -6,7 +6,7 @@
  * 1. finishes the imported products (variable prices and stock, lookup tables, gallery images);
  * 2. creates 20 fictional customers and 50 orders from WXR-imports/pofsf-customers-orders.json,
  *    dated relative to today, so the store's history is always recent;
- * 3. builds the customer profiles, captures the brand, installs the built-in offer templates
+ * 3. builds the customer profiles, captures the brand, installs the built-in offer designs
  *    and creates demo offers with some of them.
  *
  * Every person, email and address in the data is fictional (example.com/.org/.net).
@@ -164,9 +164,9 @@ $run = static function (string $name, array $input) {
 
 $run('lock-brand', []);
 
-// The built-in offer templates (otherwise made on the first admin page load); single offers use the default, Minimal brand.
-$templates = new \Micemade\PersonalizedOffers\Repository\TemplateRepository();
-$templates->ensureBuiltins();
+// The built-in offer designs (otherwise made on the first admin page load); single offers use the default, Minimal brand.
+$designs = new \Micemade\PersonalizedOffers\Repository\DesignRepository();
+$designs->ensureBuiltins();
 
 // The welcome modal opens for the demo admin, as after a fresh install.
 update_option('pofsf_welcome_pending', 1, false);
@@ -187,7 +187,7 @@ $run('create-shared-offer', [
     'audience' => 'group',
     'segment' => 'loyal',
     'products' => $pick(['24-MB02', '24-WG088', '24-MG04', '24-UG05']),
-    'template_id' => $templates->builtinId('clean-brand'),
+    'design_id' => $designs->builtinId('clean-brand'),
     'overheadline' => 'For our best customers',
     'greeting' => 'Hi {first_name},',
     'headline' => 'A thank-you weekend, just for you',
@@ -197,7 +197,7 @@ $run('create-shared-offer', [
 $run('create-shared-offer', [
     'audience' => 'public',
     'products' => $pick(['24-MB04', '24-UG02', '24-MG01', '24-WG085']),
-    'template_id' => $templates->builtinId('freezer'),
+    'design_id' => $designs->builtinId('freezer'),
     'overheadline' => 'Winter training',
     'headline' => 'Gear up for the cold months',
     'body' => 'Bags, straps and watches for early runs and indoor sessions, with free shipping until the end of the month.',

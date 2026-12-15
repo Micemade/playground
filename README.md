@@ -10,7 +10,7 @@ A WooCommerce demo store in [WordPress Playground](https://wordpress.org/playgro
 | File | What it is |
 |---|---|
 | `blueprints/blueprint-pofsf.json` | The blueprint. It installs WooCommerce, the importer, the plugin and Ollie, imports the products, then runs the setup script. |
-| `blueprints/pofsf-demo-setup.php` | The setup script. It finishes the products, creates the customers and orders (dated relative to today), links the product galleries, builds customer profiles, captures the brand, installs the built-in offer templates and creates three single offers (Minimal brand), a group offer for the "Best customers" segment (Clean brand) and a public offer (Freezer). |
+| `blueprints/pofsf-demo-setup.php` | The setup script. It finishes the products, creates the customers and orders (dated relative to today), links the product galleries, builds customer profiles, captures the brand, installs the built-in offer designs and creates three single offers (Minimal brand), a group offer for the "Best customers" segment (Clean brand) and a public offer (Freezer). |
 | `WXR-imports/pofsf-playground.xml` | 100 products (60 variable clothing items with sizes and colours, 40 gear and accessories products) exported from the development store, with their categories, gallery images and variation images (for the offer pages' image zoom). |
 | `WXR-imports/pofsf-customers-orders.json` | 20 fictional customers and 50 orders (46 from customers, 4 from guests). These can't go in the WXR: WordPress's export format doesn't carry customer accounts or WooCommerce orders. |
 | `media/pofsf-playground/` | The products' main, gallery and variation images (315), resized to 800 px. |
