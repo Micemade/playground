@@ -1,10 +1,10 @@
 <?php
 /**
- * Personalized Offers for Spacefast — Playground demo setup.
+ * Personalized Offer Pages for WooCommerce — Playground demo setup.
  *
- * Run by blueprint-pofsf.json after the product import (WXR-imports/pofsf-playground.xml):
+ * Run by blueprint-pofp.json after the product import (WXR-imports/pofp-playground.xml):
  * 1. finishes the imported products (variable prices and stock, lookup tables, gallery images);
- * 2. creates 20 fictional customers and 50 orders from WXR-imports/pofsf-customers-orders.json,
+ * 2. creates 20 fictional customers and 50 orders from WXR-imports/pofp-customers-orders.json,
  *    dated relative to today, so the store's history is always recent;
  * 3. builds the customer profiles, captures the brand, installs the built-in offer designs
  *    and creates demo offers with some of them.
@@ -16,7 +16,7 @@ if (!defined('ABSPATH')) {
     require_once '/wordpress/wp-load.php';
 }
 
-$data_file = WP_CONTENT_DIR . '/pofsf-customers-orders.json';
+$data_file = WP_CONTENT_DIR . '/pofp-customers-orders.json';
 $data = json_decode((string) file_get_contents($data_file), true);
 
 if (!is_array($data) || !function_exists('wc_create_order')) {
@@ -48,9 +48,9 @@ foreach ($skus as $post_id) {
 }
 
 // Gallery images: the WXR keeps the development store's attachment IDs in _product_image_gallery,
-// and each gallery attachment its old ID in _pofsf_demo_id (the importer remaps only featured images).
+// and each gallery attachment its old ID in _pofp_demo_id (the importer remaps only featured images).
 $new_ids = [];
-foreach ($wpdb->get_results("SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_pofsf_demo_id'") as $row) {
+foreach ($wpdb->get_results("SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_pofp_demo_id'") as $row) {
     $new_ids[(int) $row->meta_value] = (int) $row->post_id;
 }
 $galleries = 0;
@@ -59,7 +59,7 @@ foreach ($wpdb->get_results("SELECT post_id, meta_value FROM {$wpdb->postmeta} W
     update_post_meta((int) $row->post_id, '_product_image_gallery', implode(',', $ids));
     $galleries += $ids ? 1 : 0;
 }
-delete_post_meta_by_key('_pofsf_demo_id');
+delete_post_meta_by_key('_pofp_demo_id');
 echo "{$galleries} product galleries.\n";
 
 /* 2. Customers and orders. */
@@ -154,12 +154,12 @@ foreach ($data['orders'] as $i => $o) {
 echo count($users) . " customers, {$made} orders.\n";
 
 /* 3. The plugin: customer profiles, brand and demo offers. */
-do_action('pofsf_backfill_profiles', 1);
-do_action('pofsf_backfill_profiles', 2);
+do_action('pofp_backfill_profiles', 1);
+do_action('pofp_backfill_profiles', 2);
 
 $run = static function (string $name, array $input) {
-    $ability = function_exists('wp_get_ability') ? wp_get_ability('personalized-offers-for-spacefast/' . $name) : null;
-    return $ability ? $ability->execute($input) : new WP_Error('pofsf_demo', 'Ability missing: ' . $name);
+    $ability = function_exists('wp_get_ability') ? wp_get_ability('personalized-offer-pages-for-woocommerce/' . $name) : null;
+    return $ability ? $ability->execute($input) : new WP_Error('pofp_demo', 'Ability missing: ' . $name);
 };
 
 $run('lock-brand', []);
@@ -169,13 +169,13 @@ $designs = new \Micemade\PersonalizedOffers\Repository\DesignRepository();
 $designs->ensureBuiltins();
 
 // The welcome modal opens for the demo admin, as after a fresh install.
-update_option('pofsf_welcome_pending', 1, false);
+update_option('pofp_welcome_pending', 1, false);
 
 // A single offer for the best customer, composed from their profile (default design, Minimal brand).
 $best = array_values(array_filter(array_map(static fn ($key) => $users[$key]['id'] ?? 0, ['c01'])));
 $single = $run('create-offers', ['user_ids' => $best]);
 foreach (is_array($single) ? (array) ($single['offer_ids'] ?? []) : [] as $offer_id) {
-    do_action('pofsf_build_offer', (int) $offer_id);
+    do_action('pofp_build_offer', (int) $offer_id);
 }
 
 // Group offers for segments and a public offer, with hand-picked products; every offer has its own built-in design.
@@ -274,6 +274,6 @@ $run('create-shared-offer', [
     'coupon' => ['discount_type' => 'percent', 'amount' => 15, 'free_shipping' => true],
 ]);
 
-echo "Offers: " . (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}pofsf_offers") . "\n";
+echo "Offers: " . (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}pofp_offers") . "\n";
 
 @unlink($data_file);

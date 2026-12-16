@@ -1,15 +1,15 @@
 {
   "$schema": "https://playground.wordpress.net/blueprint-schema.json",
   "meta": {
-    "title": "Personalized Offers for Spacefast demo",
-    "description": "A WooCommerce demo store (Ollie theme, 100 products, 20 customers, 50 orders) with Personalized Offers for Spacefast and a few ready offers.",
+    "title": "Personalized Offer Pages for WooCommerce demo",
+    "description": "A WooCommerce demo store (Ollie theme, 100 products, 20 customers, 50 orders) with Personalized Offer Pages for WooCommerce and a few ready offers.",
     "author": "Micemade",
     "categories": [
       "WooCommerce",
       "Marketing"
     ]
   },
-  "landingPage": "/wp-admin/admin.php?page=personalized-offers-for-spacefast",
+  "landingPage": "/wp-admin/admin.php?page=personalized-offer-pages-for-woocommerce",
   "preferredVersions": {
     "php": "8.4",
     "wp": "latest"
@@ -30,14 +30,14 @@
     },
     {
       "step": "writeFile",
-      "path": "/wordpress/wp-content/mu-plugins/pofsf-playground.php",
-      "data": "<?php /* Personalized Offers demo in WordPress Playground. */ /* Playground serves the site from a service worker, so previews need the admin's origin. */ add_filter( 'pofsf_preview_same_origin', '__return_true' ); /* Background requests to admin-ajax.php are blocked by the browser in Playground (CORS). */ add_filter( 'woocommerce_background_image_regeneration', '__return_false' ); add_filter( 'action_scheduler_allow_async_request_runner', '__return_false' ); /* Spacefast can't return to a Playground site, so the welcome modal offers the API key form only. */ add_filter( 'pofsf_onboarding_oauth', '__return_false' );"
+      "path": "/wordpress/wp-content/mu-plugins/pofp-playground.php",
+      "data": "<?php /* Personalized Offer Pages demo in WordPress Playground. */ /* Playground serves the site from a service worker, so previews need the admin's origin. */ add_filter( 'pofp_preview_same_origin', '__return_true' ); /* Background requests to admin-ajax.php are blocked by the browser in Playground (CORS). */ add_filter( 'woocommerce_background_image_regeneration', '__return_false' ); add_filter( 'action_scheduler_allow_async_request_runner', '__return_false' ); /* Spacefast can't return to a Playground site, so the welcome modal offers the API key form only. */ add_filter( 'pofp_onboarding_oauth', '__return_false' );"
     },
     {
       "step": "installPlugin",
       "pluginData": {
         "resource": "url",
-        "url": "https://raw.githubusercontent.com/Micemade/playground/main/releases/personalized-offers-for-spacefast-v1.0.0.zip"
+        "url": "https://raw.githubusercontent.com/Micemade/playground/main/releases/personalized-offer-pages-for-woocommerce-v1.0.0.zip"
       },
       "options": {
         "activate": true
@@ -60,8 +60,8 @@
     {
       "step": "setSiteOptions",
       "options": {
-        "blogname": "Personalized Offers demo",
-        "blogdescription": "A demo store for Personalized Offers for Spacefast",
+        "blogname": "Personalized Offer Pages demo",
+        "blogdescription": "A demo store for Personalized Offer Pages for WooCommerce",
         "woocommerce_store_address": "Korzo 1",
         "woocommerce_store_city": "Rijeka",
         "woocommerce_store_postcode": "51000",
@@ -84,43 +84,43 @@
     },
     {
       "step": "writeFile",
-      "path": "/wordpress/wp-content/mu-plugins/pofsf-demo-import.php",
+      "path": "/wordpress/wp-content/mu-plugins/pofp-demo-import.php",
       "data": "<?php /* Faster demo import: product images are already small, so no extra sizes are made. Removed after setup. */ add_filter( 'intermediate_image_sizes_advanced', '__return_empty_array' ); add_filter( 'big_image_size_threshold', '__return_false' );"
     },
     {
       "step": "importWxr",
       "file": {
         "resource": "url",
-        "url": "https://raw.githubusercontent.com/Micemade/playground/main/WXR-imports/pofsf-playground.xml"
+        "url": "https://raw.githubusercontent.com/Micemade/playground/main/WXR-imports/pofp-playground.xml"
       }
     },
     {
       "step": "writeFile",
-      "path": "/wordpress/wp-content/pofsf-customers-orders.json",
+      "path": "/wordpress/wp-content/pofp-customers-orders.json",
       "data": {
         "resource": "url",
-        "url": "https://raw.githubusercontent.com/Micemade/playground/main/WXR-imports/pofsf-customers-orders.json"
+        "url": "https://raw.githubusercontent.com/Micemade/playground/main/WXR-imports/pofp-customers-orders.json"
       }
     },
     {
       "step": "writeFile",
-      "path": "/wordpress/wp-content/pofsf-demo-setup.php",
+      "path": "/wordpress/wp-content/pofp-demo-setup.php",
       "data": {
         "resource": "url",
-        "url": "https://raw.githubusercontent.com/Micemade/playground/main/blueprints/pofsf-demo-setup.php"
+        "url": "https://raw.githubusercontent.com/Micemade/playground/main/blueprints/pofp-demo-setup.php"
       }
     },
     {
       "step": "runPHP",
-      "code": "<?php require '/wordpress/wp-load.php'; require '/wordpress/wp-content/pofsf-demo-setup.php';"
+      "code": "<?php require '/wordpress/wp-load.php'; require '/wordpress/wp-content/pofp-demo-setup.php';"
     },
     {
       "step": "rm",
-      "path": "/wordpress/wp-content/pofsf-demo-setup.php"
+      "path": "/wordpress/wp-content/pofp-demo-setup.php"
     },
     {
       "step": "rm",
-      "path": "/wordpress/wp-content/mu-plugins/pofsf-demo-import.php"
+      "path": "/wordpress/wp-content/mu-plugins/pofp-demo-import.php"
     }
   ]
 }
